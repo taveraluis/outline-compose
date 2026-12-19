@@ -52,3 +52,13 @@ After changing settings or credentials, reconnect each client. Run `hermes mcp t
 - Back up the PostgreSQL database, attachment volume, Dex state, and private configuration before upgrading. Save a consistent copy by stopping application writes during the backup. Test restoration on a separate stack. Preserve the secrets and Dex user IDs across restores.
 - `docker compose down` stops the stack and retains named volumes. Removing volumes deletes persisted data.
 - Review the [Outline release notes](https://github.com/outline/outline/releases) and maintain image pins deliberately.
+
+## Knowledge base navigation
+
+Install [outline-organize](skills/outline-organize/SKILL.md) by copying its directory into the Codex skills directory and each participating Hermes profile’s skills directory. Refresh those copies after updates and verify discovery in a fresh session. The skill uses the existing Outline connection.
+
+Include this guidance in the shared workflow, workspace MCP instructions and participating client instructions.
+
+> Use outline-organize when maintaining Outline. Check the collection tree first. Patch the canonical project page or nest new pages under the relevant area or project. Link them from the parent, keep Start Here and the directory current, and verify navigation. Preserve history and avoid empty pages.
+
+Use the Outline move action for existing documents so links and revisions survive. Roll back by restoring the prior parents and instructions and removing the installed skill copies. Preserve new content before retiring any index.
