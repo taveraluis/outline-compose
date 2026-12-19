@@ -24,10 +24,23 @@ This setup handles sign-in through Dex. Add SMTP separately if you need outgoing
 The built-in Streamable HTTP MCP endpoint is `https://outline.example.com/mcp`. Verify MCP is enabled under **Settings → Workspace → AI**. Choose read-only access for retrieval and grant document creation or editing explicitly when needed.
 
 - **Codex** — Run `codex mcp add outline --url https://outline.example.com/mcp`, then authorize Outline when prompted. If needed, run `codex mcp login outline`. Start a new Codex session and confirm it can search for a known document.
-- **Hermes Agent** — Configure `mcp_servers.outline` in the intended profile with `url` set to the endpoint. For unattended use, create an Outline API key with scope `read` and set the profile's private `OUTLINE_API_KEY` environment variable. Add `headers: { Authorization: "Bearer ${OUTLINE_API_KEY}" }` to the server config. Check discovery with the Hermes MCP CLI and start a new session.
+- **Hermes Agent** — Configure `mcp_servers.outline` in the intended profile with `url` set to the endpoint. For unattended retrieval, create a separate Outline API key per profile with scope `read` and set the profile's private `OUTLINE_API_KEY` environment variable. Add `headers: { Authorization: "Bearer ${OUTLINE_API_KEY}" }` to the server config. Check discovery with the Hermes MCP CLI and start a new session.
 - **ChatGPT** — In a workspace that supports custom MCP servers, add Outline under **Plugins → Add → Add custom MCP server** using OAuth over a reachable HTTPS endpoint. For a private deployment, use an [OpenAI Secure MCP Tunnel](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels) associated with the intended workspace. Verify tool discovery and search before enabling broader access. [ChatGPT workspace requirements](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
 
 [Outline MCP documentation](https://docs.getoutline.com/s/guide/doc/mcp-6j9jtENNKL) · [Hermes MCP configuration reference](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/reference/mcp-config-reference.md)
+
+### Use Outline as shared project memory
+
+Create a dedicated knowledge collection with public sharing disabled. In **Settings → Workspace → AI → Custom instructions**, name the collection and give agents the workflow below. Include the same requirements in Codex’s global `AGENTS.md` and each Hermes profile’s `SOUL.md` so clients know to consult Outline before the first tool call. Keep deployment-specific details in the private collection.
+
+1. Search with `list_documents` by repository or service name and `fetch` the relevant architecture and decisions before starting. Check the collection tree if search misses a page. Verify facts against the code and running services.
+2. Keep GitHub current with every change. Test and push the reviewed changes through the repository’s branch or PR process. Update linked issues and project items.
+3. Deploy with Docker Compose. Verify local web services over HTTPS through Tailscale Serve. The operator manages public Cloudflare Tunnels manually. Give the operator the required hostname and origin without modifying tunnels or DNS.
+4. Document architecture and dated decisions in Outline, including rationale, deployment, validation, rollback and GitHub references. Fetch the latest copy and patch the relevant section. Create a page only when none exists. Read it back and report the verified links. If a sync fails, keep a redacted pending update and report the gap.
+
+For agents that maintain documentation, grant `read`, `/api/documents.create` and `/api/documents.update` on separate keys. These scopes limit actions across documents the key owner can access. Use an account with restricted collection membership when stronger isolation is needed. Keep keys outside Git.
+
+After changing settings or credentials, reconnect each client. Run `hermes mcp test outline` (or `hermes -p PROFILE mcp test outline`) to check discovery. In a fresh session, ask for a known project decision without naming the tool. Confirm the agent retrieves and cites the right page. For a writer, verify a real documentation change by fetching the saved text and checking that unrelated sections remain intact.
 
 ## Operate
 
