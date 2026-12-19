@@ -1,6 +1,6 @@
 # Outline Community with Docker Compose
 
-A self-hosted Outline workspace with PostgreSQL, Redis, local attachment storage, and Dex for OpenID Connect sign-in. Caddy routes the web app, the built-in MCP endpoint and Dex through one HTTPS origin. The only published Compose port is on IPv4 loopback.
+A self-hosted Outline workspace with PostgreSQL, Redis, local attachment storage, and Dex for OpenID Connect sign-in. Caddy routes the web app, the built-in MCP endpoint and Dex through one HTTPS origin. Caddy publishes HTTP port 8312 on all host IPv4 interfaces, including LAN and Tailscale. Restrict access with host or network firewall rules and use the configured HTTPS origin for sign-in.
 
 ## Deploy
 

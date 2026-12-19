@@ -79,7 +79,7 @@ services:
       outline:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${OUTLINE_PORT:-8312}:8080"
+      - "0.0.0.0:${OUTLINE_PORT:-8312}:8080"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
 
