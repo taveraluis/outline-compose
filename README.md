@@ -34,9 +34,13 @@ The built-in Streamable HTTP MCP endpoint is `https://outline.example.com/mcp`. 
 Create a dedicated knowledge collection with public sharing disabled. In **Settings → Workspace → AI → Custom instructions**, name the collection and give agents the workflow below. Include the same requirements in Codex’s global `AGENTS.md` and each Hermes profile’s `SOUL.md` so clients know to consult Outline before the first tool call. Keep deployment-specific details in the private collection.
 
 1. Search with `list_documents` by repository or service name and `fetch` the relevant architecture and decisions before starting. Check the collection tree if search misses a page. Verify facts against the code and running services.
-2. Keep GitHub current with every change. Test and push the reviewed changes through the repository’s branch or PR process. Update linked issues and project items.
-3. Deploy with Docker Compose. Verify local web services over HTTPS through Tailscale Serve. The operator manages public Cloudflare Tunnels manually. Give the operator the required hostname and origin without modifying tunnels or DNS.
-4. Document architecture and dated decisions in Outline, including rationale, deployment, validation, rollback and GitHub references. Fetch the latest copy and patch the relevant section. Create a page only when none exists. Read it back and report the verified links. If a sync fails, keep a redacted pending update and report the gap.
+2. Use Vikunja for projects, priorities, deadlines, assignments, recurring work and status. For actionable work, search for an existing task before creating one. Mark it in progress and record blockers. Simple questions need no task.
+3. Keep GitHub current with every change, including configuration and documentation. Test and push the reviewed changes through the repository’s branch or PR process. Update related bugs, issues, PRs and releases. Use GitHub Projects only for an established collaboration or by request. Avoid duplicate boards.
+4. Deploy with Docker Compose. Verify local web services over HTTPS through Tailscale Serve. The operator manages public Cloudflare Tunnels manually. Give the operator the required hostname and origin without modifying tunnels or DNS.
+5. Document architecture and dated decisions in Outline, including rationale, deployment, validation, rollback and GitHub references. Fetch the latest copy and patch the relevant section. Create a page only when none exists. Read it back.
+6. Link the verified GitHub and Outline evidence in Vikunja, then complete the task. If a required sync fails, keep the task open, preserve a redacted pending update and report the gap.
+
+Configure the Vikunja MCP endpoint separately for each client. Keep authentication in a secret store. Limit the exposed tools to the project lookups and task operations the agent needs. Verify that the client can find and read an existing task.
 
 For agents that maintain documentation, grant `read`, `/api/documents.create` and `/api/documents.update` on separate keys. These scopes limit actions across documents the key owner can access. Use an account with restricted collection membership when stronger isolation is needed. Keep keys outside Git.
 
