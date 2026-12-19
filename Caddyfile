@@ -1,0 +1,11 @@
+:8080 {
+	handle /dex/* {
+		reverse_proxy dex:5556
+	}
+	handle {
+		reverse_proxy outline:3000 {
+			header_up X-Forwarded-Proto https
+			flush_interval -1
+		}
+	}
+}

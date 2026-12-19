@@ -1,0 +1,6 @@
+.env
+dex.local.yaml
+.outline-admin-password
+*.dump
+backups/
+.DS_Store

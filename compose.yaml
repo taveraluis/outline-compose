@@ -1,0 +1,90 @@
+name: outline-compose
+
+services:
+  outline:
+    image: docker.getoutline.com/outlinewiki/outline:1.13.0
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      dex:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      URL: ${OUTLINE_URL:?Set OUTLINE_URL}
+      SECRET_KEY: ${OUTLINE_SECRET_KEY:?Set OUTLINE_SECRET_KEY}
+      UTILS_SECRET: ${OUTLINE_UTILS_SECRET:?Set OUTLINE_UTILS_SECRET}
+      DATABASE_URL: postgres://outline:${OUTLINE_DB_PASSWORD:?Set OUTLINE_DB_PASSWORD}@postgres:5432/outline
+      PGSSLMODE: disable
+      REDIS_URL: redis://redis:6379
+      FILE_STORAGE: local
+      OIDC_CLIENT_ID: outline
+      OIDC_CLIENT_SECRET: ${DEX_CLIENT_SECRET:?Set DEX_CLIENT_SECRET}
+      OIDC_AUTH_URI: ${OUTLINE_URL}/dex/auth
+      OIDC_TOKEN_URI: http://dex:5556/dex/token
+      OIDC_USERINFO_URI: http://dex:5556/dex/userinfo
+      OIDC_DISPLAY_NAME: Outline account
+      OIDC_DISABLE_REDIRECT: "true"
+      OIDC_USERNAME_CLAIM: name
+    volumes:
+      - uploads:/var/lib/outline/data
+    healthcheck:
+      test: [CMD, wget, -qO, /dev/null, http://127.0.0.1:3000/_health]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 45s
+
+  postgres:
+    image: postgres:16.16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: outline
+      POSTGRES_PASSWORD: ${OUTLINE_DB_PASSWORD:?Set OUTLINE_DB_PASSWORD}
+      POSTGRES_DB: outline
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, outline, -d, outline]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    image: redis:8.6-alpine
+    restart: unless-stopped
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  dex:
+    image: ghcr.io/dexidp/dex:v2.46.1
+    restart: unless-stopped
+    command: [dex, serve, /etc/dex/outline.yaml]
+    volumes:
+      - ./dex.local.yaml:/etc/dex/outline.yaml:ro
+      - dex:/var/dex
+
+  proxy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    depends_on:
+      outline:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OUTLINE_PORT:-8312}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+
+volumes:
+  uploads:
+  postgres:
+  redis:
+  dex:
