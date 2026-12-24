@@ -57,6 +57,8 @@ After changing settings or credentials, reconnect each client. Run `hermes mcp t
 
 Install [outline-organize](skills/outline-organize/SKILL.md) by copying its directory into the Codex skills directory and each participating Hermes profile’s skills directory. Refresh those copies after updates and verify discovery in a fresh session. The skill uses the existing Outline connection.
 
+For source-based knowledge work, copy [llm-wiki](skills/llm-wiki/SKILL.md) alongside outline-organize in Codex, including its agents directory. Invoke it explicitly with `$llm-wiki audit the deployment notes for stale claims` or `$llm-wiki ingest this release note into the existing project page`. Audits are read-only. Removing the skill leaves the stored notes intact.
+
 Include this guidance in the shared workflow, workspace MCP instructions and participating client instructions.
 
 > Use outline-organize when maintaining Outline. Check the collection tree first. Patch the canonical project page or nest new pages under the relevant area or project. Link them from the parent, keep Start Here and the directory current, and verify navigation. Preserve history and avoid empty pages.

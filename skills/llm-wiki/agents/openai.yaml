@@ -1,0 +1,6 @@
+interface:
+  display_name: "LLM Wiki"
+  short_description: "Maintain linked knowledge in Outline with cited sources"
+  default_prompt: "Use $llm-wiki to check my Outline project notes for gaps and conflicting evidence."
+policy:
+  allow_implicit_invocation: false
